@@ -1,0 +1,18 @@
+admission_source,patients,early_returns,rate_pct
+Emergency Room,37260,3446,9.25
+Physician Referral,21746,1871,8.60
+Unspecified,4820,422,8.76
+Transfer from a hospital,2530,216,8.54
+Transfer from another health care facility,1785,144,8.07
+Clinic Referral,908,81,8.92
+Transfer from a Skilled Nursing Facility (SNF),512,48,9.38
+Not Mapped,153,21,13.73
+HMO Referral,136,19,13.97
+Not Available,95,8,8.42
+Court/Law Enforcement,11,1,9.09
+Transfer from critial access hospital,7,0,0.00
+Transfer from hospital inpt/same fac reslt in a sep claim,4,0,0.00
+Extramural Birth,2,0,0.00
+Transfer from Ambulatory Surgery Center,2,0,0.00
+Normal Delivery,1,0,0.00
+Sick Baby,1,0,0.00

@@ -1,0 +1,14 @@
+test,failures
+raw_row_count,0
+unique_patients,0
+missing_index_visits,0
+smaller_id_available,0
+exclusion_leak,0
+eligible_missing_or_extra,0
+unmapped_ids,0
+missing_markers,0
+invalid_label,0
+diagnosis_mapping,0
+age_midpoint,0
+cohort_snapshot,0
+early_return_snapshot,0

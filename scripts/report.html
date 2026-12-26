@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital readmissions within 30 days | UCI 296</title>
+<!-- Public Sans. @@OFL@@ -->
+<style>
+@font-face{font-family:Public;src:url(data:font/woff2;base64,@@FONT@@) format('woff2');font-weight:400 800;font-display:swap}
+:root{--ink:#123249;--muted:#496273;--teal:#007566;--line:#c9d9df;--pale:#eff6f8;--amber:#a54c00;--blue:#235594}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:white;font:16px/1.52 Public,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;scrollbar-color:var(--muted) white}
+::selection{color:var(--ink);background:#adebd9}
+:focus-visible{outline:3px solid #c5610b;outline-offset:4px}
+a{color:var(--teal);text-underline-offset:.22em}
+button,select,summary{font:inherit;cursor:pointer;color:inherit}
+button,select{font-size:14px;font-weight:600;border:1px solid #728b98;border-radius:6px;background:white;min-height:40px;padding:7px 14px}
+button:hover,select:hover{border-color:var(--teal);background:#f1f8f6}
+button,.brand{display:inline-flex;align-items:center;gap:9px;justify-content:center}
+.wrap{width:min(1120px,90%);margin:auto}
+header{background:var(--ink);color:white}
+.mast,.tools,.switch,.figline,nav{display:flex;align-items:center}
+.mast,.figline,.tools{justify-content:space-between;gap:16px}
+.mast{min-height:68px}
+.brand{font-size:17px;letter-spacing:-.02em;font-weight:700}
+nav{gap:27px}
+nav a{color:#ecf5f7;text-decoration:none;font-size:14px}
+nav a:hover{text-decoration:underline}
+nav button{color:white;background:transparent;border-color:#7390a2;min-height:36px;padding:6px 12px}
+nav button:hover{background:#24475d;border-color:#9ed9cf}
+h1,h2,p,figure{margin:0}
+h1,h2{line-height:1.15;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2rem,4.4vw,3.35rem);font-weight:730}
+h2{font-size:clamp(1.35rem,2.5vw,1.75rem);font-weight:700}
+.intro{padding:36px 0 28px}
+.intro p{margin-top:12px;font-size:18px;color:var(--muted)}
+.summary{display:grid;grid-template-columns:32% 1fr;background:var(--pale);border-block:1px solid var(--line);padding:28px 0;gap:0}
+.overall{padding:8px 32px 8px 10%;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.rate{font-size:clamp(3.8rem,6.5vw,5.4rem);font-weight:730;letter-spacing:-.04em;line-height:1.05;color:var(--teal)}
+.overall p{margin-top:14px;max-width:26ch;font-size:17px}
+.overall a{margin-top:22px;font-size:14px;align-self:start}
+figure{padding:0 5.5%}
+figure h2{font-size:21px;letter-spacing:-.025em}
+.switch{flex-shrink:0;border:1px solid #728b98;border-radius:7px;background:white;padding:3px}
+.switch button{min-height:36px;padding:5px 14px;border:0;background:transparent;border-radius:4px;line-height:1.2}
+.switch button:hover{background:var(--pale)}
+.switch [aria-pressed=true],.switch [aria-pressed=true]:hover{color:white;background:var(--ink)}
+#bars{padding:16px 0 8px}
+.bar{display:grid;grid-template-columns:68px minmax(0,1fr) 66px 135px;align-items:center;gap:14px;min-height:43px}
+.bar>span{font-size:15px;font-weight:600}
+.bar .basis{color:var(--muted);font-size:14px;font-weight:400;text-align:right}
+.track{position:relative;height:21px;background:#dce9ed}
+.fill{display:block;height:100%;background:var(--teal);transition:width .35s cubic-bezier(.16,1,.3,1)}
+.track:after{content:"";position:absolute;left:var(--baseline);top:-11px;bottom:-11px;border-left:2px dashed var(--amber)}
+.count .track:after{display:none}
+.count .fill{background:var(--blue)}
+.bar strong{text-align:right;font-size:16px}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+#legend{display:inline-block;height:13px;border-left:2px dashed var(--amber);margin-right:7px;vertical-align:-2px}
+.count #legend{display:none}
+.paired-grid{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);align-items:center}
+.axes{margin:21px 0 7px;padding:0 10px;font-size:14px;font-weight:700;line-height:1.3;text-align:center}
+.axes b{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.axes small{font-weight:450;font-size:12px;color:var(--muted)}
+.axes b:first-child{color:var(--teal)}
+.axes b:last-child{color:var(--blue)}
+.pair-option{min-height:46px;padding:0 10px;cursor:pointer;position:relative}
+.pair-option:has(input:checked){background:white;outline:1px solid var(--line)}
+.pair-option:has(input:focus-visible){outline:3px solid #c5610b;outline-offset:2px;z-index:1}
+.pair-option:hover{background:white}
+.pair-key{display:flex;gap:7px;align-items:center;justify-content:center;font-size:15px;font-weight:650}
+.pair-key input{margin:0;accent-color:var(--ink);width:16px;height:16px;cursor:pointer;outline:none}
+.pair-key b{width:19px}
+.lane{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px}
+.lane:last-child{grid-template-columns:minmax(0,1fr) 50px;text-align:right}
+.lane .rail{height:20px;display:flex;background:#dce9ed;position:relative}
+.lane:first-child .rail{justify-content:flex-end}
+.lane:first-child .rail:after{content:"";position:absolute;top:-6px;bottom:-6px;right:var(--reference);border-right:2px dashed var(--amber)}
+.lane .rail i{background:var(--teal)}
+.lane:last-child .rail i{background:var(--blue)}
+#pair-detail{margin-top:12px;font-size:15px;line-height:1.45;min-height:2.9em}
+#pair-detail strong{color:var(--teal)}
+.paired figcaption{margin-top:12px}
+.interpret{padding:20px 0 24px;display:grid;grid-template-columns:1fr 1fr;gap:5%;border-bottom:1px solid var(--line)}
+.interpret p{max-width:54ch;line-height:1.6}
+.interpret strong,#tradeoff strong{color:var(--teal)}
+section{padding-top:36px;scroll-margin-top:var(--portfolio-offset,0px)}
+.tools{flex-wrap:wrap}
+.actions{display:flex;align-items:center;gap:10px}
+#note,#tradeoff{margin:12px 0 18px;max-width:75ch}
+#note,.footnote{color:var(--muted)}
+.footnote{margin-top:12px;font-size:14px;max-width:75ch}
+#groups{border-top:1px solid var(--line);margin-top:24px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:11px 16px;border-bottom:1px solid #dbe5e9}
+th:first-child{text-align:left}
+thead{background:var(--pale)}
+thead th{font-size:13px;font-weight:650;color:#39556a}
+tbody th{font-weight:500}
+tbody tr:hover{background:#f6fafb}
+#groups td:last-child{width:33%;font-weight:700;color:var(--teal)}
+#coverage td:last-child{color:var(--muted)}
+#coverage td:nth-child(2),#coverage td:nth-child(3){width:32%}
+.share{display:grid;grid-template-columns:1fr 56px 68px;gap:10px;align-items:center}
+.share span{background:#dce9ed}
+.share i{display:block;height:9px;background:currentColor}
+.share b,.share span{color:var(--blue)}
+td:nth-child(3) .share :is(b,span){color:var(--teal)}
+.mini{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mini span{flex:1}
+.mini i{display:block;height:9px;background:#42a394}
+.mini b{width:67px}
+details{margin:16px 0}
+summary{width:fit-content;color:var(--teal);font-size:15px;font-weight:650;padding-block:6px}
+summary:hover{text-decoration:underline;text-underline-offset:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--pale);padding:20px;font:14px/1.6 Consolas,monospace}
+#methods{margin:36px 0 42px;border-top:2px solid var(--ink);display:grid;grid-template-columns:1fr 2fr;gap:5%}
+#methods p{max-width:72ch;margin:0 0 14px}
+footer{background:var(--pale);font-size:14px;color:var(--muted);padding:24px 0}
+footer p+p{margin-top:7px}
+#name{display:none}
+@media(max-width:1060px){
+  .figline{flex-wrap:wrap;gap:12px}
+  .paired-grid{grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr)}
+  .axes,.pair-option{padding-inline:6px}
+  .lane{grid-template-columns:55px 1fr;font-size:14px;gap:7px}
+  .lane:last-child{grid-template-columns:1fr 43px}
+  .axes b{flex-direction:column;align-items:start;gap:2px}
+  .axes b:last-child{flex-direction:column-reverse;align-items:end}
+}
+@media(max-width:950px){
+  nav{gap:16px}
+  .overall{padding-left:7%;padding-right:20px}
+  .overall p{font-size:15px}
+  .bar{grid-template-columns:65px minmax(0,1fr) 64px 126px;gap:8px}
+  .bar .basis{font-size:13px}
+  .share{gap:5px}
+  th,td{padding-inline:8px}
+  figure{padding:0 5%}
+  .tools{align-items:flex-start}
+}
+@media(max-width:740px){
+  .mast{min-height:57px}
+  nav a{display:none}
+  .intro{padding:28px 0 22px}
+  .intro p{font-size:16px}
+  .summary,.interpret,#methods{grid-template-columns:1fr;gap:18px}
+  .summary{margin-inline:-5.55%;padding:24px 5.55%}
+  .overall{border:0;border-bottom:1px solid var(--line);padding:0 0 22px;gap:16px;display:flex;flex-direction:row;align-items:center;justify-content:start}
+  .overall a{display:none}
+  .overall p{margin:0;font-size:14px;line-height:1.4}
+  .rate{font-size:clamp(2.35rem,10vw,3.4rem)}
+  figure{padding:0}
+  figure h2{font-size:19px}
+  .interpret{padding:20px 0 24px;gap:10px}
+  section{padding-top:25px}
+  .actions{width:100%}
+  select{flex:1;min-width:0;padding-inline:8px}
+  #bars{padding:12px 0 5px}
+  .bar{grid-template-columns:65px 1fr 64px;gap:5px 8px;padding:6px 0}
+  .bar .basis{grid-column:2;grid-row:1;text-align:center}
+  .bar strong{grid-column:3;grid-row:1}
+  .bar>span,.bar strong{font-size:14px}
+  .track{height:14px;grid-column:1/-1;grid-row:2}
+  .track:after{top:-3px;bottom:-3px}
+  .switch button{min-height:40px}
+  button,select{min-height:44px}
+  .switch{width:100%}
+  .switch button{flex:1}
+  .paired-grid{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)}
+  .axes{margin-top:16px;font-size:13px}
+  .pair-key{gap:4px;font-size:14px}
+  .pair-key input{width:14px;height:14px}
+  .pair-key b{width:17px}
+  .lane .rail{height:16px}
+  #pair-detail{font-size:14px}
+  table{font-size:13px;line-height:1.35}
+  th,td{padding:10px 4px}
+  thead th{font-size:12px}
+  #groups td:last-child,#coverage td:nth-child(2),#coverage td:nth-child(3){width:auto}
+  .share{display:flex;flex-direction:column;align-items:end;gap:3px}
+  .mini span,.share span{display:none}
+  .mini b{width:auto;flex:1}
+  #coverage thead th{text-wrap:balance;vertical-align:bottom}
+  #coverage .tools{gap:8px;align-items:center}
+  #coverage h2{flex:1}
+  #groups{margin-top:16px}
+  #methods{margin:24px 0}
+}
+@media(max-width:420px){
+  .brand{font-size:15px}
+  nav button{padding:6px 9px;font-size:13px;min-height:44px}
+  .actions button,#save-review{padding:7px 10px}
+  .actions button svg,#save-review svg{display:none}
+}
+@media(max-width:360px){
+  .mast{gap:8px}
+  nav button svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+@media print{
+  @page{margin:14mm}
+  body{font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  nav,.switch,.actions,.overall a,details,#save-review{display:none}
+  .wrap{width:100%}
+  .mast{min-height:38px}
+  .intro{padding:16px 0}
+  h1{font-size:26pt}
+  h2{font-size:16pt}
+  .rate{font-size:33pt}
+  .summary{grid-template-columns:30% 1fr;gap:0;padding:14px 0;margin:0}
+  .overall{border:0;display:block;padding:12px}
+  .overall p{margin-top:8px}
+  .bar{min-height:28px;grid-template-columns:58px 1fr 52px 116px;gap:6px;padding:0}
+  .bar>span,.bar .basis,.bar strong{font-size:9pt;grid-column:auto;grid-row:auto}
+  .track{height:14px;grid-column:auto;grid-row:auto}
+  .track:after{top:-7px;bottom:-7px}
+  .interpret{gap:12px;padding:16px 0;grid-template-columns:1fr 1fr}
+  section{padding-top:18px}
+  #groups{break-before:page;margin-top:0;border:0;padding-top:0}
+  #name{display:inline}
+  table{font-size:10pt}
+  td,th{padding:6px}
+  #methods,#coverage,.summary,.interpret,tr,footer{break-inside:avoid}
+  h2,#note,.tools{break-after:avoid}
+  .share{display:flex;justify-content:end;flex-direction:row;gap:12px}
+  .share b{min-width:60px}
+  .share span{display:none}
+  .axes,.pair-option{padding-inline:4px}
+  .paired-grid{grid-template-columns:minmax(0,1fr) 55px minmax(0,1fr)}
+  .pair-option{min-height:28px}
+  .pair-key input{display:none}
+  .lane{grid-template-columns:49px 1fr;font-size:9pt;gap:5px}
+  .lane:last-child{grid-template-columns:1fr 38px}
+  .lane .rail{height:14px}
+  .axes{margin-top:10px;font-size:9pt}
+  #pair-detail{font-size:10pt}
+  .paired #caption{display:none}
+  .paired figcaption:after{content:"Overall return rate"}
+  #methods{margin:16px 0;display:block}
+  #methods p{max-width:none;margin:7px 0}
+  footer{padding:12px 0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap mast">
+  <div class="brand"><svg aria-hidden="true" width="29" height="30" viewBox="0 0 29 30"><path fill="#86dfc2" d="M0 11h7v17H0zM11 2h7v26h-7zM22 7h7v21h-7z"/><path stroke="#123249" stroke-width="3" d="M0 19h29"/></svg>Hospital outcomes</div>
+  <nav aria-label="Report"><a href="#coverage">Review coverage</a><a href="#groups">Compare groups</a><a href="#methods">Methods</a>
+  <button onclick="window.print()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM16 11.5h2"/></svg>Print report</button></nav>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Hospital readmissions within 30 days</h1>
+    <p>Patients with diabetes at 130 US hospitals, 1999–2008</p>
+  </div>
+  <noscript>Enable JavaScript to see the charts and tables, or open the CSVs in the results folder.</noscript>
+  <div class="summary">
+    <div class="overall">
+      <div class="rate" id="overall"></div>
+      <p id="fraction"></p>
+      <a href="#methods">How we counted patients</a>
+    </div>
+    <figure aria-labelledby="visits-heading">
+      <div class="figline">
+        <h2 id="visits-heading">Inpatient visits in the prior year</h2>
+        <div class="switch" role="group" aria-label="Chart measure">
+          <button id="both" aria-pressed="true">Compare</button>
+          <button id="rate" aria-pressed="false">Rate</button>
+          <button id="count" aria-pressed="false">Returns</button>
+        </div>
+      </div>
+      <div id="paired">
+        <div class="paired-grid axes" aria-hidden="true">
+          <b>Return rate <small>0–30%</small></b>
+          <span>Visits</span>
+          <b><small id="extent"></small>Early returns</b>
+        </div>
+        <div id="pair-rows" role="radiogroup" aria-label="Compare early returns by prior inpatient visits"></div>
+      </div>
+      <div id="bars" hidden></div>
+      <figcaption aria-live="polite" aria-atomic="true"><span id="legend"></span><span id="caption"></span></figcaption>
+      <p id="pair-detail" aria-live="polite" aria-atomic="true"></p>
+    </figure>
+  </div>
+  <div class="interpret">
+    <p id="contrast"></p><p id="volume"></p>
+  </div>
+  <section id="coverage" aria-labelledby="review-heading">
+    <div class="tools">
+      <h2 id="review-heading">Review coverage</h2>
+      <button id="save-review" aria-label="Save CSV for review coverage"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save CSV</button>
+    </div>
+    <p id="tradeoff"></p>
+    <table aria-labelledby="review-heading" aria-describedby="review-note">
+      <thead><tr><th scope="col">Minimum prior stays</th><th scope="col">Patients included</th><th scope="col">Early returns covered</th><th scope="col">Returns outside review</th></tr></thead>
+      <tbody id="scenarios"></tbody>
+    </table>
+    <p class="footnote" id="review-note">Each row shows a separate scenario. The groups overlap. Coverage measures the share of recorded early returns in each group. It cannot tell us how many a review could prevent.</p>
+    <details><summary>View the SQL for review coverage</summary><pre><code id="review-query"></code></pre></details>
+  </section>
+  <section id="groups" aria-labelledby="compare">
+    <div class="tools">
+      <h2 id="compare">Compare groups<span id="name"></span></h2>
+      <div class="actions">
+        <select id="category" aria-label="Group patients by">
+          <option value="diagnosis">Primary diagnosis</option>
+          <option value="age">Age</option>
+          <option value="prior_visits">Prior inpatient visits</option>
+          <option value="discharge">Discharge destination</option>
+          <option value="admission_type">Admission type</option>
+          <option value="medication_change">Medication change</option>
+          <option value="a1c">HbA1c result</option>
+          <option value="a1c_testing">HbA1c testing</option>
+        </select>
+        <button id="download" aria-label="Save CSV for selected group"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save CSV</button>
+      </div>
+    </div>
+    <p id="note" aria-live="polite"></p>
+    <table aria-labelledby="compare category" aria-describedby="note">
+      <thead><tr><th scope="col" id="field">Group</th><th scope="col">Patients</th><th scope="col">Early returns</th><th scope="col">Return rate</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <details><summary>View the SQL for this table</summary><pre><code id="query"></code></pre></details>
+  </section>
+  <section id="methods" aria-labelledby="how">
+    <h2 id="how">Cohort and methods</h2>
+    <div>
+      <p id="flow"></p>
+      <p>We used the lowest encounter ID for each patient as a proxy for the first stay. The data contain no visit dates. Patients who died or entered hospice on that stay were excluded, along with invalid discharge code 26.</p>
+      <p>We counted only the UCI label <strong>&lt;30</strong> as an early return. Each group’s rate divides these returns by the number of patients in that group. A return to another hospital may go unrecorded.</p>
+      <p>These historical rates do not account for differences in illness severity or other patient characteristics. They cannot establish cause or predict an individual’s outcome.</p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p>Source &nbsp; <a href="https://doi.org/10.24432/C5230J">Clore, Cios, DeShazo &amp; Strack, UCI 296</a> (2014). Cleaned and aggregated under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p>Based on <a href="https://www.youtube.com/watch?v=GL9xdZ2UyPk">Informessor’s MySQL tutorial</a>. Results calculated from the original data.</p>
+</div></footer>
+<script>
+const data = @@DATA@@;
+const sql = @@QUERIES@@;
+const el = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-US');
+const overall = data.overview[0], historyRows = data.prior_visits, flow = data.cohort_flow[0];
+const first = historyRows[0], last = historyRows.at(-1);
+const ratio = (last.early_returns / last.patients) / (first.early_returns / first.patients);
+el('overall').textContent = overall.rate_pct + '%';
+el('fraction').innerHTML = '<strong>' + fmt(overall.early_returns) + ' of ' + fmt(overall.patients) + '</strong> patients returned in fewer than 30 days.';
+el('contrast').innerHTML = 'Patients with three or more prior stays returned at <strong>' + ratio.toFixed(2) + ' times the rate</strong> of those with no prior stays.';
+el('volume').innerHTML = 'Most patients had no prior stays. This group accounted for <strong>' + first.share_of_returns_pct + '% of all early returns</strong>.';
+el('flow').textContent = 'We started with ' + fmt(flow.raw_encounters) + ' encounters across ' +
+  fmt(flow.index_visits) + ' patients. Removing ' + fmt(flow.repeat_encounters) + ' repeat encounters and ' +
+  fmt(+flow.deaths + +flow.hospice + +flow.invalid_discharge) + ' ineligible stays left ' + fmt(flow.patients) + ' patients.';
+
+el('bars').innerHTML = historyRows.map(r => '<div class="bar"><span>' + r.prior_visits +
+  (r.prior_visits === '1' ? ' visit' : ' visits') + '</span><div class="track" aria-hidden="true"><i class="fill"></i></div><strong></strong><span class="basis"></span></div>').join('');
+const countMax = Math.ceil(Math.max(...historyRows.map(r => +r.early_returns))/1000)*1000;
+el('extent').textContent = '0–'+fmt(countMax);
+el('paired').style.setProperty('--reference', overall.rate_pct/30*100+'%');
+el('pair-rows').innerHTML = historyRows.map((r,i) => {
+  const label = r.prior_visits+(i===1?' visit':' visits')+', '+r.rate_pct+'% return rate, '+fmt(r.early_returns)+' early returns';
+  return '<label class="paired-grid pair-option">'+
+    '<span class="lane"><b>'+r.rate_pct+'%</b><span class="rail"><i style="width:'+r.rate_pct/30*100+'%"></i></span></span>'+
+    '<span class="pair-key"><input type="radio" name="prior" value="'+i+'" aria-label="'+label+'"'+(r===last?' checked':'')+'><b>'+r.prior_visits+'</b></span>'+
+    '<span class="lane"><span class="rail"><i style="width:'+r.early_returns/countMax*100+'%"></i></span><b>'+fmt(r.early_returns)+'</b></span>'+
+    '</label>';
+}).join('');
+function inspectGroup(r) {
+  const group = r.prior_visits+(r.prior_visits==='1'?' prior visit':' prior visits');
+  el('pair-detail').innerHTML = 'With <strong>'+group+'</strong>, '+fmt(r.early_returns)+' of '+fmt(r.patients)+
+    ' patients returned early. This group accounted for <strong>'+r.share_of_returns_pct+'%</strong> of all early returns.';
+}
+el('pair-rows').onchange = e => inspectGroup(historyRows[e.target.value]);
+inspectGroup(last);
+function draw(mode) {
+  const paired = mode==='both', count = mode==='count';
+  const max = count ? countMax : 30;
+  const fig = document.querySelector('figure');
+  fig.classList.toggle('count',count);
+  fig.classList.toggle('paired',paired);
+  el('paired').hidden=el('pair-detail').hidden=!paired;
+  el('bars').hidden=paired;
+  fig.style.setProperty('--baseline', overall.rate_pct/max*100+'%');
+  for(const id of ['both','rate','count']) el(id).setAttribute('aria-pressed',String(id===mode));
+  if (paired) {
+    el('caption').textContent = 'Overall rate '+overall.rate_pct+'%. Select a row to see its share of all early returns.';
+    return;
+  }
+  document.querySelectorAll('.bar').forEach((bar,i) => {
+    const r = historyRows[i], value = count ? r.early_returns : r.rate_pct;
+    bar.querySelector('.fill').style.width = value/max*100+'%';
+    bar.querySelector('strong').textContent = count ? fmt(value) : value+'%';
+    bar.querySelector('.basis').textContent = count ? r.share_of_returns_pct+'% of returns'
+      : fmt(r.early_returns)+' of '+fmt(r.patients);
+  });
+  el('caption').textContent = count ? 'Early returns (0–'+fmt(max)+') and share of all '+fmt(overall.early_returns)+' returns.'
+      : 'Overall rate '+overall.rate_pct+'%. Bars show the return rate in each group (0–30%).';
+}
+for (const id of ['both','rate','count']) el(id).onclick=()=>draw(id);
+draw('both');
+
+const sqlText = key => 'USE readmission_uci296;\n\n'+sql[key];
+const scenarios = data.review_coverage;
+const broad = scenarios.find(r => r.minimum_prior === '1');
+const narrow = scenarios.find(r => r.minimum_prior === '3');
+el('tradeoff').innerHTML = 'Lowering the minimum from three prior stays to one includes <strong>'+
+  (broad.patients / narrow.patients).toFixed(1)+' times as many patients</strong>. The share of all early returns covered rises from <strong>'+
+  narrow.coverage_pct+'% to '+broad.coverage_pct+'%</strong>.';
+function shareCell(count, pct) {
+  return '<td><div class="share"><span aria-hidden="true"><i style="width:'+pct+'%"></i></span>'+
+    fmt(count)+' <b>'+pct+'%</b></div></td>';
+}
+el('scenarios').innerHTML = scenarios.map(r => '<tr><th scope="row">'+
+  (r.minimum_prior === '0' ? 'All patients' : r.minimum_prior+'+')+'</th>'+
+  shareCell(r.patients,r.cohort_pct)+shareCell(r.early_returns,r.coverage_pct)+
+  '<td>'+fmt(r.returns_outside_group)+'</td></tr>').join('');
+el('review-query').textContent = sqlText('review_coverage');
+
+const fields = {
+  diagnosis: ['Diagnosis','diagnosis_group','Injury and poisoning had the highest rate. Circulatory diagnoses accounted for the most early returns. We excluded '+overall.missing_primary+' patients with no primary diagnosis from this comparison.'],
+  age: ['Age in years','age','The dataset groups ages in ten-year bands. Each patient appears once.'],
+  prior_visits: ['Prior visits','prior_visits','Inpatient visits during the year before the selected stay. The last group includes everyone with at least three prior visits.'],
+  discharge: ['Destination','code','The ten highest rates among discharge codes with more than 100 patients. Transfers can reflect differences in care needs.'],
+  admission_type: ['Type','admission_type','Small groups such as newborns and trauma admissions have unstable rates. Compare the patient counts before interpreting differences.'],
+  medication_change: ['Medication','change_status','The change flag covers diabetes medication changes. Patients whose treatment changed may differ in illness severity.'],
+  a1c: ['HbA1c','a1c_result','The source uses four mutually exclusive labels. “None” means there was no recorded HbA1c test.'],
+  a1c_testing: ['HbA1c','testing','A recorded result includes every HbA1c category except “None”. Testing was not randomly assigned.']
+};
+const destinations = {1:'Home',2:'Short-term hospital',3:'Skilled nursing facility',4:'Intermediate care facility',5:'Other inpatient institution',6:'Home with health services',7:'Left against medical advice',18:'Unspecified',22:'Rehabilitation facility',25:'Not mapped'};
+function groupName(key, value){
+  if(key==='discharge') return destinations[value] || 'Code '+value;
+  if(key==='age') return value.replace(/\[(\d+)-(\d+)\)/,(_,a,b)=>a+'–'+(b-1));
+  if(key==='a1c') return {None:'No result', Norm:'Normal','>7':'>7','>8':'>8'}[value];
+  return value;
+}
+const select=el('category');
+function compare(){
+  const key=select.value, [label,field,note]=fields[key], rows=data[key];
+  el('field').textContent=label;
+  el('note').textContent=note;
+  el('query').textContent=sqlText(key);
+  el('name').textContent=' · '+select.selectedOptions[0].textContent;
+  el('rows').replaceChildren();
+  const max=Math.max(...rows.map(row=>+row.rate_pct));
+  for(const r of rows){
+    const tr=el('rows').insertRow();
+    const th=document.createElement('th');
+    th.scope='row';
+    th.textContent=groupName(key,r[field]);
+    tr.appendChild(th);
+    tr.insertCell().textContent=fmt(r.patients);
+    tr.insertCell().textContent=fmt(r.early_returns);
+    tr.insertCell().innerHTML='<div class="mini"><span aria-hidden="true"><i style="width:'+(+r.rate_pct/max*100)+'%"></i></span><b>'+r.rate_pct+'%</b></div>';
+  }
+}
+select.onchange=compare;
+compare();
+function downloadCSV(key){
+  const rows=data[key], keys=Object.keys(rows[0]);
+  const csv=[keys,...rows.map(r=>keys.map(k=>r[k]))].map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  link.download=key+'.csv';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el('download').onclick=()=>downloadCSV(select.value);
+el('save-review').onclick=()=>downloadCSV('review_coverage');
+</script>
+</body>
+</html>

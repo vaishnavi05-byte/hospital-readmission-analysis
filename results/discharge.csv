@@ -1,0 +1,11 @@
+code,discharge,patients,early_returns,rate_pct
+22,Discharged/transferred to another rehab fac including rehab units of a hospital .,1410,371,26.31
+5,Discharged/transferred to another type of inpatient care institution,913,188,20.59
+2,Discharged/transferred to another short term hospital,1539,212,13.78
+3,Discharged/transferred to SNF,8784,1176,13.39
+4,Discharged/transferred to ICF,541,56,10.35
+18,Unspecified,2474,251,10.15
+7,Left AMA,409,39,9.54
+6,Discharged/transferred to home with home health service,8289,789,9.52
+1,Discharged to home,44317,3078,6.95
+25,Not Mapped,778,48,6.17

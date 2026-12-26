@@ -1,0 +1,5 @@
+minimum_prior,patients,cohort_pct,early_returns,rate_pct,coverage_pct,returns_outside_group
+0,69973,100.00,6277,8.97,100.00,0
+1,8191,11.71,1262,15.41,20.11,5015
+2,2397,3.43,515,21.49,8.20,5762
+3,896,1.28,237,26.45,3.78,6040

@@ -1,0 +1,5 @@
+utilization_quartile,fewest_prior,most_prior,no_prior,patients,early_returns,rate_pct
+1,0,12,9303,17494,2063,11.79
+2,0,0,17493,17493,1525,8.72
+3,0,0,17493,17493,1530,8.75
+4,0,0,17493,17493,1159,6.63
